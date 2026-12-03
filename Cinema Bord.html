@@ -1,0 +1,321 @@
+<!DOCTYP
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> - سەیرکردنی فیلم بە ژێرنووسی کوردی</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    body {
+      background-color: #0f1117;
+      color: #f3f4f6;
+      line-height: 1.6;
+    }
+    header {
+      background: #161922;
+      padding: 14px 20px;
+      border-bottom: 1px solid #262b3d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      color: #e50914;
+    }
+    .search-box {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #353c54;
+      background: #0f1117;
+      color: #fff;
+      width: 240px;
+      font-size: 14px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+    .player-box {
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #262b3d;
+    }
+    video {
+      width: 100%;
+      max-height: 460px;
+      display: block;
+    }
+    video::cue {
+      background-color: rgba(0, 0, 0, 0.8);
+      color: #ffd43b;
+      font-size: 1.05em;
+    }
+    .movie-info {
+      margin-top: 16px;
+      background: #161922;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid #262b3d;
+    }
+    .movie-title {
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+    .meta {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+    .servers {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .btn {
+      background: #232838;
+      color: #fff;
+      border: 1px solid #353c54;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn.active, .btn:hover {
+      background: #e50914;
+      border-color: #e50914;
+    }
+    .section-header {
+      margin: 28px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .genres {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: #161922;
+      border: 1px solid #262b3d;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #e50914;
+    }
+    .card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body {
+      padding: 10px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo"</div>cimema web</div>
+    <input type="text" id="searchInput" class="search-box" placeholder="گەڕان بەدوای فیلمدا..." oninput="filterMovies()" />
+  </header>
+
+  <main class="container">
+    <div class="player-box">
+      <video id="moviePlayer" controls playsinline crossorigin="anonymous">
+        <source id="videoSource" src="" type="video/mp4" />
+        <track id="subTrack" kind="subtitles" label="کوردی" srclang="ckb" src="" default />
+      </video>
+    </div>
+
+    <div class="movie-info">
+      <h1 class="movie-title" id="mTitle"></h1>
+      <div class="meta" id="mMeta"></div>
+      <p id="mDesc"></p>
+      <div class="servers" id="serverButtons"></div>
+    </div>
+
+    <div class="section-header">
+      <h2>فیلمە ژێرنووسکراوەکان</h2>
+      <div class="genres">
+        <button class="btn active" onclick="setGenre('هەمووی', this)">هەمووی</button>
+        <button class="btn" onclick="setGenre('ئەنیمەیشن', this)">ئەنیمەیشن</button>
+        <button class="btn" onclick="setGenre('ئەکشن', this)">ئەکشن</button>
+        <button class="btn" onclick="setGenre('خەیاڵی زانستی', this)">خەیاڵی زانستی</button>
+      </div>
+    </div>
+
+    <div class="movie-grid" id="movieGrid"></div>
+  </main>
+
+  <script>
+    const sampleKurdishVTT = `WEBVTT
+
+00:00:01.000 --> 00:00:05.000
+بەخێربێن بۆ وێبسایتی کورد فیلم
+
+00:00:05.500 --> 00:00:10.000
+ئەمە نموونەی ژێرنووسی کوردییە لەسەر ڤیدیۆکە
+
+00:00:10.500 --> 00:00:16.000
+دەتوانیت لە خوارەوە فیلمی تر هەڵبژێریت یان گەڕان بکەیت
+`;
+    const sampleSubUrl = URL.createObjectURL(new Blob([sampleKurdishVTT], { type: "text/vtt" }));
+
+    // لێرەوە دەتوانیت فیلمەکانی خۆت زیاد بکەیت یان بیگۆڕیت
+    const movies = [
+      {
+        id: 1,
+        title: "کەروێشکی گەورە (Big Buck Bunny)",
+        year: "٢٠٢٦",
+        genre: "ئەنیمەیشن",
+        quality: "1080p",
+        poster: "https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217",
+        desc: "چیرۆکی کەروێشکێکی دڵباش کە ڕووبەڕووی کۆمەڵێک گیانەوەری سەرکێش دەبێتەوە لە دارستاندا.",
+        subtitleUrl: sampleSubUrl,
+        servers: [
+          { name: "سێرڤەری ١", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
+          { name: "سێرڤەری ٢", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" }
+        ]
+      },
+      {
+        id: 2,
+        title: "خەونی فیلەکان (Elephants Dream)",
+        year: "٢٠٢٥",
+        genre: "خەیاڵی زانستی",
+        quality: "1080p",
+        poster: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Elephants_Dream_s5_both.jpg/640px-Elephants_Dream_s5_both.jpg",
+        desc: "گەشتێکی خەیاڵی بۆ ناو جیهانێکی ئاڵۆز و پڕ لە نهێنی لە نێوان دوو کارەکتەردا.",
+        subtitleUrl: sampleSubUrl,
+        servers: [
+          { name: "سێرڤەری ١", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" }
+        ]
+      },
+      {
+        id: 3,
+        title: "پۆڵای فرمێسک (Tears of Steel)",
+        year: "٢٠٢٦",
+        genre: "ئەکشن",
+        quality: "1080p",
+        poster: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tears_of_Steel_in_the_making.jpg/640px-Tears_of_Steel_in_the_making.jpg",
+        desc: "کۆمەڵێک جەنگاوەر و زانا هەوڵ دەدەن جیهان لە دەستی ڕۆبۆتەکان ڕزگار بکەن.",
+        subtitleUrl: sampleSubUrl,
+        servers: [
+          { name: "سێرڤەری ١", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" }
+        ]
+      }
+    ];
+
+    let currentGenre = "هەمووی";
+
+    function loadMovie(movie) {
+      document.getElementById("mTitle").innerText = `${movie.title} (${movie.year})`;
+      document.getElementById("mMeta").innerText = `ژانەر: ${movie.genre} | کوالێتی: ${movie.quality} | ژێرنووسی کوردی`;
+      document.getElementById("mDesc").innerText = movie.desc;
+
+      const player = document.getElementById("moviePlayer");
+      const source = document.getElementById("videoSource");
+      const subTrack = document.getElementById("subTrack");
+
+      source.src = movie.servers[0].url;
+      subTrack.src = movie.subtitleUrl;
+      player.load();
+
+      if (player.textTracks.length > 0) {
+        player.textTracks[0].mode = "showing";
+      }
+
+      const serverDiv = document.getElementById("serverButtons");
+      serverDiv.innerHTML = "";
+      movie.servers.forEach((srv, index) => {
+        const btn = document.createElement("button");
+        btn.className = "btn" + (index === 0 ? " active" : "");
+        btn.innerText = srv.name;
+        btn.onclick = () => {
+          source.src = srv.url;
+          player.load();
+          player.play();
+          document.querySelectorAll("#serverButtons .btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+        };
+        serverDiv.appendChild(btn);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderGrid(list) {
+      const grid = document.getElementById("movieGrid");
+      grid.innerHTML = "";
+      list.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => loadMovie(movie);
+        card.innerHTML = `
+          <img src="${movie.poster}" alt="${movie.title}" />
+          <div class="card-body">
+            <div class="card-title">${movie.title}</div>
+            <div class="card-meta">${movie.year} • ${movie.genre}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function setGenre(genre, btn) {
+      currentGenre = genre;
+      document.querySelectorAll(".genres .btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      filterMovies();
+    }
+
+    function filterMovies() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = movies.filter(m => {
+        const matchGenre = currentGenre === "هەمووی" || m.genre === currentGenre;
+        const matchSearch = m.title.toLowerCase().includes(query);
+        return matchGenre && matchSearch;
+      });
+      renderGrid(filtered);
+    }
+
+    loadMovie(movies[0]);
+    renderGrid(movies);
+  </script>
+
+</body>
+</html>
